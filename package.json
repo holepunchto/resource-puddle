@@ -1,6 +1,6 @@
 {
   "name": "resource-puddle",
-  "version": "0.0.1",
+  "version": "0.1.0",
   "description": "Reference counted resource management with batched garbage collection",
   "main": "index.js",
   "types": "index.d.ts",
