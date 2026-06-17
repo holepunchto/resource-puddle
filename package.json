@@ -1,0 +1,33 @@
+{
+  "name": "resource-puddle",
+  "version": "0.1.0",
+  "description": "Reference counted resource management with batched garbage collection",
+  "main": "index.js",
+  "types": "index.d.ts",
+  "files": [
+    "index.js",
+    "index.d.ts"
+  ],
+  "scripts": {
+    "format": "prettier . --write",
+    "test": "brittle-bare test/index.js && brittle-node test/index.js",
+    "lint": "prettier . --check && lunte"
+  },
+  "devDependencies": {
+    "brittle": "^4.0.2",
+    "hyperschema": "^1.21.0",
+    "lunte": "^1.2.0",
+    "prettier": "^3.6.2",
+    "prettier-config-holepunch": "^2.0.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/holepunchto/resource-puddle.git"
+  },
+  "author": "Holepunch Inc",
+  "license": "Apache-2.0",
+  "bugs": {
+    "url": "https://github.com/holepunchto/resource-puddle/issues"
+  },
+  "homepage": "https://github.com/holepunchto/resource-puddle"
+}
