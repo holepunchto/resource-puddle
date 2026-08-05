@@ -39,10 +39,19 @@ module.exports = class ResourcePuddle {
     }
 
     const value = this._openFn(id, ...args)
-    const entry = { id, value, refs: 1, idleTicks: 0 }
+    const entry = { id, value, refs: 1, idleTicks: 0, failed: false }
 
     this.resources.set(id, entry)
     this._ensureTimer()
+
+    // A rejected open is not a resource: if it stayed cached, every later open would replay
+    // the rejection instead of retrying. Mark it and drop it once nobody holds it anymore.
+    if (value !== null && typeof value === 'object' && typeof value.then === 'function') {
+      value.then(noop, () => {
+        entry.failed = true
+        if (entry.refs === 0) this._drop(entry)
+      })
+    }
 
     return value
   }
@@ -58,8 +67,16 @@ module.exports = class ResourcePuddle {
 
     if (entry.refs > 0) return
 
+    if (entry.failed) return this._drop(entry)
+
     entry.idleTicks = 0
     this._idle.add(entry)
+  }
+
+  _drop(entry) {
+    if (this.resources.get(entry.id) !== entry) return
+    this.resources.delete(entry.id)
+    this._idle.delete(entry)
   }
 
   gc() {
@@ -83,7 +100,8 @@ module.exports = class ResourcePuddle {
 
     if (this._gcing !== null) await this._gcing
 
-    const collect = [...this.resources.values()]
+    // failed opens never produced a resource, so there is nothing for the gc hook to dispose
+    const collect = [...this.resources.values()].filter((entry) => !entry.failed)
     this.resources.clear()
     this._idle.clear()
 
